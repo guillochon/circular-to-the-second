@@ -1,0 +1,17 @@
+control none 0 0 0 150000 360 .4 9.3e-6
+outer_wide outer 0.8 12000 .4 150000 360 .4 9.3e-6
+outer_close outer 0.8 4000 .4 150000 360 .4 9.3e-6
+tert_binary tert 0.45 8 0 150000 360 .4 9.3e-6
+tert_wide tert 0.45 30 0 150000 360 .4 9.3e-6
+in_1Mj_P12 inner 0.001 12 0 150000 360 .4 9.3e-6
+in_10Mj_P12 inner 0.01 12 0 150000 360 .4 9.3e-6
+in_BD_P12 inner 0.05 12 0 150000 360 .4 9.3e-6
+in_star_P12 inner 0.2 12 0 150000 360 .4 9.3e-6
+in_10Mj_P25 inner 0.01 25 0 150000 360 .4 9.3e-6
+in_BD_P25 inner 0.05 25 0 150000 360 .4 9.3e-6
+in_star_P25 inner 0.2 25 0 150000 360 .4 9.3e-6
+in_1Mj_P18 inner 0.001 18 0 150000 360 .4 9.3e-6
+in_10Mj_P18 inner 0.01 18 0 150000 360 .4 9.3e-6
+in_BD_P18 inner 0.05 18 0 150000 360 .4 9.3e-6
+in_star_P18 inner 0.2 18 0 150000 360 .4 9.3e-6
+in_1Mj_P25 inner 0.001 25 0 150000 360 .4 9.3e-6

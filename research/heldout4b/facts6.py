@@ -1,0 +1,15 @@
+import sys; sys.path[:0]=['../trip','../ast']; import numpy as np,pandas as pd,os,pred6 as p6
+A=pd.read_pickle('sign6.pkl'); T=pd.read_pickle('T6_main.pkl'); ix={t:i for i,t in enumerate(T.TIC)}; w0=os.getcwd(); os.chdir('../trip'); import tilt as tl; os.chdir(w0); g=np.random.default_rng(1); K=600; p40=[]
+for t,r in A.iterrows():
+    d=p6.one(ix[t],n=K,raw=True); m2=d['m1']*d['q']; M=d['m1']+m2; ef,sh=p6.forced(d['P'],d['m1'],m2,d['r1'],d['r2'],d['k1'],d['k2'],d['m3'],d['P3'],np.clip(d['e3'],0,.9)); al=((d['P']/d['P3'])**2*M/(M+d['m3']))**(1/3); g1=.75*d['m3']/M*al**3*(1-d['e3']**2)**-1.5; gx=g1*(1/sh-1); v,e,tt=tl.forced(d['P'],d['m1'],m2,d['m3'],d['P3'],np.clip(d['e3'],0,.9),d['w'],np.radians(90),np.radians(r.i3),np.radians(g.uniform(-60,60,K)),gx); ok=(e<.03)&np.isfinite(v)&(tt<40); s0=np.sign(np.cos(r.w))*(1 if r.pheavy>.5 else -1); p40.append(np.mean(np.sign(v[ok])==s0) if ok.sum()>40 else np.nan)
+A['p40']=p40; print(A[['f50','ecw','match','p40']].round(5).to_string()); g=np.random.default_rng(0)
+for nm,k in(('all',A.f50>0),('f50>1e-4',A.f50>1e-4)):
+    p=A.p40[k].fillna(.5).values; h=A.match[k].sum()
+    for f in(1,.8,.6,0): q=f*p+(1-f)*.5; n=(g.random((200000,len(p)))<q).sum(1); print(nm,'forced share',f,'expected %.1f of %d'%(q.sum(),len(p)),'P(<=%d)=%.3f P(>=%d)=%.3f'%(h,(n<=h).mean(),h,(n>=h).mean()))
+s=T[T.f50>1e-4]; d=s[s.det]; ra=((d.e)/d.f50); print('detected with f50>1e-4: %d; within 2x %d, 3x %d; ratio 16,50,84'%(len(d),ra.between(.5,2).sum(),ra.between(1/3,3).sum()),np.percentile(ra,[16,50,84]).round(2)); print('  in 5-95%% range (with errors) %d'%((d.e+2*d.ee+d['lt'].abs()>=d.f05)&(d.e-2*d.ee-d['lt'].abs()<=d.f95)).sum())
+print('above 3x:',d[ra>3][['TIC','P','q','share','e','f50','f95','chi']].round(5).to_string()); print('e>.01:',T[T.e>.01][['TIC','P','P3','i3','share','e','f50','chi']].round(4).to_string()); print('share>.25',(T.share>.25).sum(),'of these tilted >39',((T.share>.25)&(T.mt_ if 'mt_' in T else abs(T.i3-90)>39)).sum())
+for c in('share>.2','share<=.2'): u=T.query(c); print(c,len(u),'detected',u.det.sum())
+v=T[(T.share<.03)&T.det]; print('share<3%% detected %d, late %d'%(len(v),((v.x*np.pi/2/v.P/86400-v['lt'])>0).sum())); print('q quantiles',T.q.quantile([.05,.16,.5,.84,.95]).round(2).tolist(),'q old median',pd.read_pickle('T7.pkl').q.median(),'rs/old',np.percentile(T.rs/pd.read_pickle('T7.pkl').rs.values,[16,50,84]).round(2),'pred error factor (84/50)',np.median((T.f84/T.f50)).round(2),'median 16-84 dex',np.median(np.log10(T.f84/T.f16))/2)
+# KIC 5039441 with the outer orbit from Kepler timing
+i=ix[170740143]; d=p6.one(i,n=4000,raw=True); g=np.random.default_rng(3); n=4000; m2=d['m1']*d['q']; M=d['m1']+m2; m3=g.normal(.391,.01,n)*(M/1.6)**(2/3); w=d['w']
+for e3,s in((.2405,.005),(.26,.01)): ef,sh=p6.forced(d['P'],d['m1'],m2,d['r1'],d['r2'],d['k1'],d['k2'],m3,676.5,g.normal(e3,s,n)); print('KIC 5039441 timing orbit e3=%.2f: forced |e cos w| 5,50,95%%'%e3,(np.percentile(abs(ef*np.cos(w)),[5,50,95])*1e5).round(0),'full e',(np.percentile(ef,[50,95])*1e5).round(0),'share',np.median(sh).round(2))

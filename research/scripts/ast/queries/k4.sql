@@ -1,0 +1,1 @@
+SELECT source_id,ra,dec,pmra,pmdec,phot_g_mean_mag FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT(33.078041666666664,-13.511722222222222),CIRCLE(ra,dec,0.004)) AND phot_g_mean_mag<13

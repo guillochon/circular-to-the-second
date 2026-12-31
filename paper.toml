@@ -1,0 +1,70 @@
+# Settings for this paper. Every script in util/ reads this file, so a new paper
+# changes it here and nowhere else. `python util/new_paper.py` fills it in for you.
+
+[paper]
+# Short machine name: names the arXiv zip (<slug>-arxiv.zip) and the public snapshot.
+slug = "circular-to-the-second"
+title = "Third Stars Keep Some Close Binaries from Becoming Circular"
+# Running head, for the classes that print one (mnras, aa, amsart). Empty means the title.
+short_title = "Third stars and circular binaries"
+# The journal class. One of the folders in templates/journals/. The journal skill
+# (.claude/skills/journal/SKILL.md) names the same journal and says how to write for it.
+journal = "aastex"
+keywords = ["Eclipsing binary stars (444)", "Tidal interaction (1699)", "Close binary stars (254)", "Orbital evolution (1178)"]
+# arXiv rejects abstracts over 1920 characters, counted with TeX commands included.
+abstract_limit = 1920
+# Bibliography files in paper/, without extension in \bibliography but with it here.
+bibs = ["references.bib"]
+# Which layout arXiv receives: "preprint" (the published look) or "submit".
+arxiv_mode = "preprint"
+
+# One [[authors]] table per author, in author order.
+[[authors]]
+name = "James Guillochon"
+email = "guillochon@gmail.com"
+affiliation = "Independent Researcher"
+orcid = ""
+corresponding = true
+
+[style]
+# Words that util/check_style.py rejects in prose. Add your own pet hates.
+banned = ["honestly", "honest", "trap", "traps", "delve", "delves", "tapestry", "crucially", "notably", "seamlessly", "groundbreaking", "game-changing"]
+# Warn when em-dashes exceed this many per 1000 words of prose.
+max_em_dashes_per_1000 = 2.0
+
+[public]
+# util/push_public.py copies these paths into a public GitHub repo. Leave repo empty
+# while the paper is private. Globs are allowed. research/review*.md and research/*/
+# (downloaded papers) are never copied.
+repo = "guillochon/circular-to-the-second"
+description = "Third stars keep some close binaries from becoming circular: manuscript, analysis code, data and results"
+# Subfolders of research/ that hold our own analysis code and results, not downloaded papers. Only these are copied.
+research_code = ["excess", "fourth", "heldout", "heldout2", "heldout3", "heldout4", "heldout4b", "kozai", "scripts", "signs"]
+include = [
+    "paper/*.tex",
+    "paper/latexmkrc",
+    "paper/*.bib",
+    # only the figures in the paper, not earlier versions
+    "paper/figures/style.py",
+    "paper/figures/make_overview.py",
+    "paper/figures/overview.pdf",
+    "paper/figures/make_regime.py",
+    "paper/figures/regime.pdf",
+    "paper/figures/make_delay_dr4.py",
+    "paper/figures/delay_dr4.pdf",
+    "paper/figures/make_triples_measured.py",
+    "paper/figures/triples_measured.pdf",
+    "paper/figures/make_ecosw_dr4.py",
+    "paper/figures/ecosw_dr4.pdf",
+    "paper/figures/make_tide_tracks.py",
+    "paper/figures/tide_tracks.pdf",
+    "paper/README.md",
+    "paper/data/*",
+    "LICENSE",
+    "util/build.py",
+    "util/check_abstract.py",
+    "util/check_citations.py",
+    "util/paperconf.py",
+    "paper.toml",
+    "pyproject.toml",
+]

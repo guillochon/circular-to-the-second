@@ -1,0 +1,457 @@
+%% circular-to-the-second: The Residual Eccentricity of Circularized Eclipsing Binaries
+%% AAS Journals (ApJ, ApJL, ApJS, AJ, PSJ, RNAAS): AASTeX 7.0.1, aastex701.cls.
+%% One source, two typesettings, each built by a three-line wrapper that sets \papermode:
+%%   submit.tex   -> submit.pdf    single column, easy to referee and to read on screen
+%%   preprint.tex -> preprint.pdf  two columns, close to the published article; this goes to arXiv
+%% Build both:  cd paper && latexmk -pdf
+%% arXiv:       python util/arxiv_zip.py
+\providecommand{\papermode}{submit}
+\newif\iftwocol
+\def\pmpreprint{preprint}\edef\pmgiven{\papermode}
+\ifx\pmpreprint\pmgiven \twocoltrue \fi
+\iftwocol
+  \documentclass[twocolumn]{aastex701}
+\else
+  \documentclass{aastex701}
+\fi
+
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{booktabs}
+
+% Paper-wide macros, the ADS journal abbreviations, and the theorem environments.
+\input{macros}
+
+% Keep short inline math on one line in the single-column layout. A long formula that
+% must break is wrapped as {\relpenalty=200 $...$}. Two columns keep TeX's defaults.
+\iftwocol
+  \emergencystretch=3em
+\else
+  \relpenalty=10000
+  \binoppenalty=10000
+  \emergencystretch=1em
+\fi
+
+\shorttitle{Third stars and circular binaries}
+\shortauthors{Guillochon}
+
+\begin{document}
+
+\title{Third Stars Keep Some Close Binaries from Becoming Circular}
+
+\author{James Guillochon}
+\affiliation{Independent Researcher}
+\email{guillochon@gmail.com}
+
+% The abstract is primitive TeX on purpose: arXiv and the journal take it as pasted text.
+\begin{abstract}
+Tides are expected to make the orbits of close binary stars circular. We show that a third star can prevent this. If its own orbit is eccentric, its pull forces a small eccentricity on the inner pair that tides cannot remove. We test this in 136 eclipsing binaries whose third stars have measured orbits in Gaia DR4, with eclipse times from TESS. Where the third star should force $|e\cos\omega|$ above $10^{-4}$, we detect an eccentricity in 33 of 41 binaries. Where the predicted value is smaller, we detect one in only 13 of 95. The sizes agree as well: the measured values are 0.8 times the predicted ones (0.6--1.0 at 95\% confidence). Most of this agreement is lost if we exchange the third stars among the binaries, or only their orbital eccentricities, or only the mass ratios of the pairs. None of 1000 exchanges of each kind matches the predictions as well as the real systems do. A small eccentricity is therefore not always a remnant that tides have yet to remove. It can last as long as the third star keeps its orbit, however strong the tides are. Below about $10^{-3}$, third stars must be ruled out before an eccentricity is used to measure tides. They are not the only cause of such small values: in a separate sample of 159 detached binaries, only three of the 13 with detections below $10^{-3}$ show a companion in DR4.
+\end{abstract}
+
+\keywords{Eclipsing binary stars (444) --- Tidal interaction (1699) --- Close binary stars (254) --- Orbital evolution (1178)}
+
+%% ---- BODY ----
+\section{Introduction}
+\label{sec:intro}
+
+Tides make the orbits of close binary stars circular \citep{Zahn1977}. Most close binaries, however, have a third star. Among solar-type spectroscopic binaries the fraction is 96~per cent at periods below 3~d and falls to 34~per cent above 12~d \citep{Tokovinin2006}. If the third star moves on an eccentric orbit, its pull forces an eccentricity on the inner orbit that tides do not remove \citep{MazehShaham1979}. Such a binary never becomes exactly circular (Figure~\ref{fig:overview}).
+
+The effect is small. Two solar-mass stars with a period of 3~d are 8~million~km apart. An eccentricity of $10^{-4}$ displaces the center of their orbit by only 800~km, less than the radius of the Moon. In ordinary binaries with third stars on orbits of months to years, the forced eccentricity is $10^{-5}$ to $10^{-3}$. We ask whether it can be seen in a large sample.
+
+The idea is old. \citet{Mazeh1990} attributed the eccentricities of three short-period spectroscopic binaries, 0.03 to 0.06, to third stars. The theory is well developed for planets \citep{Mardling2007, Laskar2012}. \citet{Georgakarakos2003} derived the eccentricity that a third star induces in a circular pair of comparable masses without tides. \citet{Rafikov2014} and \citet{Arakida2026} treated pulsars in triple systems. The most precisely measured case is PSR~J0337+1715, a pulsar with two white dwarfs. Its inner and outer eccentricities are $6.9\times10^{-4}$ and 0.035, a ratio of 0.020. \citet{Luan2014} calculated a ratio of 0.019 for an inner orbit that the outer one forces. Without general relativity it would be 0.028. \citet{Borkovits2023} detected perturbations of the same order in the eclipse times of KIC~9714358, a tight triple whose inner orbit is slightly eccentric.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/overview.pdf}
+\caption{The effect that we look for, not to scale. Tides alone would make the orbit of the pair circular (dashed). A third star on an eccentric orbit keeps it slightly eccentric, so that its center (dot) is displaced from the center of mass (cross).}
+\label{fig:overview}
+\end{figure}
+
+Surveys of eclipsing binaries do not reach this level. They show where the change from eccentric to circular orbits happens, and how it depends on temperature, separation and period \citep{VanEylen2016, Justesen2021, Zanazzi2022, IJspeert2024, Chen2026, Sethi2026}, and \citet{Schussler2026} used it to measure the dissipation. For example, \citet{VanEylen2016} and \citet{IJspeert2024} set the boundary near $|e\cos\omega|=0.02$, where $e$ is the eccentricity and $\omega$ the argument of periastron. \citet{Zanazzi2022} found a core of nearly circular binaries at periods as long as 10--20~d.
+
+The interval between the primary and secondary eclipses measures $e\cos\omega$. Space photometry reaches a few seconds in a few days of period, which corresponds to $e\cos\omega\sim10^{-5}$. At this level the travel time of light across the orbit matters. If the two stars have unequal masses, the secondary eclipse of a circular orbit is late by up to tens of seconds. The effect is well known. \citet{Kaplan2010} derived it for double white dwarfs, and it has been detected in hot-subdwarf and white-dwarf binaries \citep{Barlow2012, Bloemen2012, Kaplan2014, Parsons2014}. In ordinary stars, \citet{Bass2012} subtracted 23.1~s of light travel from a 67.2~s offset in KIC~6131659 to find a small real eccentricity. \citet{Matson2016} computed the term for KIC~5738698, \citet{Hartman2018} and \citet{Fitzpatrick2025} include it in their fits, and \citet{BarlowSmith2025} corrected for it in dozens of hot-subdwarf binaries.
+
+Two data sets make the search possible. TESS \citep{Ricker2015} times the eclipses of bright detached binaries. Gaia DR4 \citep{GaiaDR42026} gives astrometric orbits for millions of binaries \citep{Arenou2026}, and in an eclipsing binary such an orbit is that of the pair around a third star. \citet{Islam2026} confirmed many of these outer orbits with eclipse times. We first show that the offsets carry the light-travel term (Section~\ref{sec:detect}). Section~\ref{sec:third} compares the eccentricities of 156 triples with those that the third stars should force, in size and in sign. Figure~\ref{fig:regime} summarizes the result: we detect an eccentricity mostly in the triples where the third star should force a measurable one. In that region a small eccentricity says little about tides. Section~\ref{sec:pop} asks how circular close binaries are in general and how many of the small eccentricities third stars can cause. Section~\ref{sec:tides} compares the circular group with tidal theory, and Section~\ref{sec:meaning} discusses what follows for tides.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/regime.pdf}
+\caption{Where a third star prevents a measurement of tides from a small eccentricity. Gray levels show the forced eccentricity for coplanar orbits, and the black line marks $2.1\times10^{-5}$, the limit on the width of our circular group (Section~\ref{sec:pop}). Circles are the 156 triples of both samples, filled if we detect an eccentricity above $3\sigma$. The blue and orange contours enclose 50 and 80~per cent of the smoothed density of the detected and undetected systems. The smoothing includes the errors of each system. (a) Both orbital periods. The gray levels are for one typical triple, with a pair of $m_1=1.3$ and $m_2=0.98\,M_\odot$, a third star of $0.8\,M_\odot$ and an outer eccentricity of $e_3=0.4$. The measured triples have other masses and eccentricities, so their own forced values differ from the gray level at their position. The colored lines show how the black line moves if the outer orbit is more eccentric or the pair has nearly equal masses. (b) The two numbers that set the forced eccentricity of any triple (Section~\ref{sec:meaning}). The horizontal axis is the ratio of the two precession rates, and the vertical axis is the forced eccentricity for the case that the third star dominates the precession. Here the gray levels apply to every triple. The detected and undetected systems concentrate on opposite sides of the black line.}
+\label{fig:regime}
+\end{figure*}
+
+\section{Timing offset of the secondary eclipse}
+\label{sec:method}
+
+Let $x$ be the time from a primary eclipse to the next secondary eclipse, less half the period $P$. We define the primary eclipse as the deeper one. When the more massive star is also the hotter one, it lies behind its companion at the primary eclipse, and it is closer to the center of mass. The light of the primary eclipse then crosses a shorter distance than that of the secondary eclipse, and the secondary eclipse arrives late. To first order in $e$,
+\begin{equation}
+x = \frac{P\,(K_2-K_1)}{\pi c} + \frac{2P}{\pi}\,e\cos\omega ,
+\label{eq:x}
+\end{equation}
+where $K_1$ and $K_2$ are the velocity semi-amplitudes of the more and the less massive star, and $c$ is the speed of light. For an inclination near $90^\circ$ the first term equals $(2a/c)(1-q)/(1+q)$, where $a$ is the separation and $q\leq1$ the mass ratio \citep{Kaplan2010}. The sign of the first term flips if the less massive star is the hotter one. For the 159 binaries of Section~\ref{sec:pop} the term has a median equivalent to $e\cos\omega=1.3\times10^{-5}$ and a maximum of $1.3\times10^{-4}$.
+
+One binary cannot separate the two terms, because $\omega$ is unknown \citep{Barlow2012}. A population can. The first term is fixed in size and sign by the velocities, while the second has either sign with equal probability.
+
+\section{Samples and measurements}
+\label{sec:data}
+
+\subsection{Binaries}
+
+The first sample comes from DEBCat \citep{Southworth2015}, which lists detached binaries with masses and radii good to about 2~per cent. We took systems with $V<13$, $1<P<15$~d, a sum of fractional radii below 0.45, and dwarf or subgiant gravities. One system from the Kepler comparison, KIC~9851944, has a larger sum (0.51). We predicted the sign of the light-travel term from the catalog temperatures. We dropped systems with predicted offsets above 3~s whose temperatures are equal to about 1~per cent, because the sign is then unknown. TESS 120~s photometry gives an offset for 145 of them.
+
+The other samples are held out: they contain no star that we had measured before. For the first, we matched the double-lined orbits of Gaia DR3 \citep{GaiaNSS2023} and of SB9 \citep{Pourbaix2004} to catalogs of TESS eclipsing binaries \citep{Prsa2022, IJspeert2024}. We kept 69 systems with $1<P<15$~d, cataloged $e<0.05$, $q>0.5$, TESS magnitude below 12, a primary eclipse narrower than 0.14 of the orbit and at least 1~per cent deep, an error below 3~s in the predicted offset, and no sign of a cool evolved star in the Gaia photometry. All 69 also pass the last cut with DR4 photometry and parallaxes.
+
+A second held-out sample comes from \citet{Chen2026}, who derived masses and radii for 221 binaries from TESS and Gaia DR3. We kept 50 systems that we had not measured before, with $1<P<15$~d, $e<0.05$, $q>0.5$, a sum of fractional radii below 0.4, no cool evolved star and 120~s photometry. Their mass ratios are close to unity, so the predicted offsets are small: only 15 exceed 3~s in size.
+
+The release of Gaia DR4 \citep{GaiaDR42026} allowed two improvements. First, we recomputed the predictions of both held-out samples with DR4 velocities. DR4 has a double-lined orbit for 49 of the 66 measured stars of the first sample and for 32 of the 49 of the second. The new predictions differ from the old ones by 1.1 times the combined error (rms). In TIC~55369219 the DR3 velocities were distorted by a third star, and the mass ratio changes from 0.85 to 0.98 in the DR4 solution for a triple. Second, we selected a third held-out sample from the double-lined orbits of DR4 with the cuts of the first. It has 77 new stars.
+
+DR4 also lets us drop an assumption. The sign of the light-travel term depends on which star is behind at the deeper eclipse, and we had assumed that it is the more massive one. The phase of the DR4 velocities shows this directly for 98 held-out stars. The predicted eclipse times agree with TESS within 0.03 of an orbit in all of them, and the more massive star is not behind in 18. We use the observed sign for these stars in Sections~\ref{sec:pop} and~\ref{sec:third}. The masses and radii of \citet{Chen2026} remain based on DR3, but we use only their radii.
+
+\subsection{Eclipse times}
+
+We used simple aperture photometry from the SPOC pipeline \citep{Jenkins2016}, with at most ten sectors per star. We fit each eclipse with a symmetric template \citep{Mikulasek2015} plus a local quadratic background. The template is common to all eclipses of one type. We formed $x$ in every sector and averaged the sectors, taking the uncertainty from the larger of the formal error and the scatter between sectors.
+
+We did not use the detrended (PDCSAP) fluxes. For YZ~Cas and V4089~Sgr, the ratio of detrended to aperture flux varies by 5~per cent or more within some eclipses, and the pipeline's own goodness scores for these light curves are near zero. The detrended light curve of YZ~Cas gives $x=-4\pm13$~s, against $20.6\pm1.5$~s from aperture photometry. Our own photometry from the pixels, with ten choices of aperture, background and window, gives 20.5--20.7~s for this star. For V4089~Sgr the same choices give 14.8--16.9~s, and 11.5~s with a cubic background.
+
+We masked the eclipses in the light curves of 42 stars with near-circular orbits, inserted synthetic eclipses with known offsets, and recovered the offsets with a slope of 1.009 and a median bias of $-0.03$~s. The synthetic eclipses have the shape of our template, so this test does not include errors of shape. One recovered offset (AR~Aur) was more than $4\sigma$ from its true value. The errors were 1.2 times too small. We therefore multiply every timing error by 1.2 and add 1.5~s in quadrature for the choice of flux and model.
+
+Twelve stars also have published Kepler eclipse times \citep{Gies2015} and TESS offsets with errors below 10~s. Nine agree within $2\sigma$, and Appendix~\ref{app:checks} discusses the others.
+
+\section{Detection of the light-travel term}
+\label{sec:detect}
+
+\subsection{Population test}
+
+We scale the predicted light-travel term by a free factor $\beta$, so that $\beta=1$ is the expected delay and $\beta=0$ is none. We model the remainder as a mixture of a narrow group and a broad group in $e\cos\omega$, and add the timing error. We take the uncertainty of $\beta$ from bootstrap resampling, and its significance from random reassignment of the predictions among the binaries.
+
+For the 47 DEBCat systems with raw errors below 5~s, $\beta=1.00$ with a 95~per cent range of 0.8--1.4, and the permutation probability is $p<10^{-3}$. All 145 systems give $\beta=0.90$ (0.5--1.1). This first test was not blind, because we corrected a factor of two in the predictions after comparing them with the measurements. A direct calculation of the light paths confirms Equation~(\ref{eq:x}).
+
+We therefore repeated the test on the held-out sample. Before we obtained any light curve of these stars, we wrote down the target list, the cuts, the sign convention and the criteria for success, and recorded their checksums. The criteria were $p<0.05$ and a 95~per cent range of $\beta$ that excludes 0 and includes 1. Three stars had no usable data, two were ambiguous in sign, and 30 had errors above the preset limit of 10~s (one of them also ambiguous). The remaining 35 give $\beta=0.9$ (0.1--1.4) with $p=0.004$, which meets all three criteria. The range is wide, and 2~per cent of the bootstrap samples have $\beta\leq0$, so the held-out sample supports the detection but does not measure $\beta$ well.
+
+Two further held-out samples each had a protocol that we fixed in advance, and neither met all its criteria (Appendix~\ref{app:checks}). The first, from \citet{Chen2026}, was too weak to show the delay. The second, from DR4, shows a strong correlation with the prediction ($p=5\times10^{-4}$) but a slope of only $\beta=0.5$ (0.0--0.9). All 90 held-out stars with DR4 velocities together give $\beta=0.7$ (0.3--1.0) with $p=5\times10^{-4}$.
+
+An earlier test on published Kepler times of 33 binaries \citep{Gies2015, Matson2017} gave $\beta=2.0$ (0.9--3.1), where spotted and mass-transferring systems scatter to late secondary eclipses. The DEBCat sample and all held-out stars with DR4 or SB9 velocities together contain 159 systems with final errors below 10~s. For these the likelihood of $\beta=1$ exceeds that of $\beta=0$ by $\Delta\ln L=23$. Figure~\ref{fig:delay} shows the offsets.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/delay_dr4.pdf}
+\caption{Measured offset of the secondary eclipse against the light-travel offset predicted from the masses or velocities. Gray circles are DEBCat systems, teal squares are the held-out samples with DR4 velocities, and dark diamonds are the eight binaries of Appendix~\ref{app:checks}. The solid line is the prediction for circular orbits, and the dashed line is no delay. Systems more than 40~s from the prediction, which have measurable eccentricity or poor data, are not shown. The offsets follow the solid line.}
+\label{fig:delay}
+\end{figure}
+
+Eight well-timed DEBCat systems, fitted with full light-curve models, agree with the prediction one by one. Their weighted ratio to it is $0.98\pm0.04$ (Appendix~\ref{app:checks}). Heating, gravity darkening and third light cannot imitate the delay, and beaming contributes at most 1.2~s. Spots can shift an offset by several seconds with either sign, so they broaden the distribution but cannot match the predictions star by star.
+
+
+
+\section{Third stars}
+\label{sec:third}
+
+\subsection{Forced eccentricity}
+
+Consider a pair with masses $m_1>m_2$, total mass $M$ and separation $a$. A third star of mass $m_3$ moves around it with period $P_3$, semimajor axis $a_3$ and eccentricity $e_3$. If the two orbits lie in one plane and tides damp the free oscillation, the eccentricity of the pair settles at
+\begin{equation}
+e_{\rm f} = \frac{15}{16}\,\frac{m_3}{M}\,\frac{m_1-m_2}{M}\left(\frac{a}{a_3}\right)^{4}\frac{e_3}{(1-e_3^2)^{5/2}}\;\frac{1}{|g_1-g_3+g_x|}
+\label{eq:forced}
+\end{equation}
+\citep[following][]{Mardling2007, Laskar2012, Naoz2013}. Here $g_1$ and $g_3$ are the precession rates that each orbit causes in the other, and $g_x$ is the rate from general relativity, tides and rotation, all in units of the orbital frequency of the pair. The long axes of the two orbits are aligned, so the outer orbit predicts the sign of $e\cos\omega$ as well as its size. The forced eccentricity vanishes for equal masses or for a circular outer orbit. Direct three-body integrations agree with Equation~(\ref{eq:forced}) to about 7~per cent.
+
+The effect reaches our precision for ordinary companions. With $e_3=0.4$ and $m_3=0.6\,M_\odot$, the forced eccentricity exceeds $2.7\times10^{-5}$ for $P_3<860$~d in a 2~d pair of 1.2 and $1.0\,M_\odot$, and for $P_3<3300$~d in a 4~d pair of 1.5 and $1.2\,M_\odot$. The third star also perturbs the pair on the outer period, by about $(m_3/M)(P/P_3)^2$ in eccentricity. This term matters only in the closest triples.
+
+\subsection{Triples with astrometric orbits in Gaia DR4}
+
+DR4 lists an astrometric orbit with a period above 20~d and a significance above 10 for 20 of the binaries that we timed. Their outer periods are 77 to 3400~d. We took $m_3$ from the size of the photocenter orbit, or from the outer velocity orbit where DR4 has one, and drew the masses and orbits from their errors to predict $|e\cos\omega|$. The precession from tides uses the measured radii and the apsidal constants of evolved stars \citep{Claret2004}. Constants of this kind reproduce the apsidal motion measured in 27 eccentric eclipsing binaries \citep{Claret2021}. Table~\ref{tab:third} compares the predictions with our measurements.
+
+Four of the 20 have $e\cos\omega$ measured above $3\sigma$, and they are the four with the largest predictions. If the predictions were unrelated to the measurements, this would happen with a probability of $2\times10^{-4}$. We chose the cuts on significance and period after we had seen the data. With a significance above 20 the result is three of three among 17 systems ($1.5\times10^{-3}$). The rank correlation of the predicted and measured sizes is weaker (0.42, $p=0.04$), because most measurements are limits. The other 16 have predictions below $6\times10^{-5}$ and scatter about zero by 1.2 times their errors.
+
+The sizes agree less well than the ranks. TIC~63192395 matches: we predict $-37\times10^{-5}$ ($-57$ to $-23$) and measure $(-59\pm5)\times10^{-5}$. The velocity phase of the pair and the outer velocity orbit fix the predicted sign. TIC~255802749 is within its predicted range, and Gaia~6439 exceeds its prediction by a factor of 2.8, or $2\sigma$. The test of Section~\ref{sec:sign} also fixes the predicted sign of Gaia~6439, which agrees with the measured one. The sign of TIC~255802749 remains uncertain, because its predicted $\cos\omega$ is close to zero. TIC~220397947, the closest triple ($P_3/P=22$), exceeds its prediction by a factor of eight. Its perturbation on the outer period is of order $6\times10^{-4}$, so Equation~(\ref{eq:forced}) is incomplete there, but the offset keeps its sign in ten sectors over five years. We do not have an explanation for it. A free eccentricity that tides have not yet removed would be one.
+
+\begin{table}[t]
+\centering
+\caption{Triples with the largest predicted forced eccentricity.}
+\label{tab:third}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+System & $P$ & $P_3$ & $e_3$ & Predicted & Measured \\
+ & (d) & (d) & & ($10^{-5}$) & ($10^{-5}$) \\
+\midrule
+TIC~63192395 & 3.06 & 183 & 0.23 & 37 (23--57) & $-59\pm5$ \\
+TIC~255802749 & 2.40 & 174 & 0.17 & 17 (5--38) & $-10\pm3$ \\
+TIC~220397947 & 3.55 & 77 & 0.15 & 14 (3--41) & $-120\pm10$ \\
+Gaia~6439 & 2.71 & 443 & 0.30 & 13 (6--22) & $37\pm7$ \\
+KIC~6525196 & 3.42 & 419 & 0.30 & 6 (4--8) & $4\pm3$ \\
+TIC~381948745 & 3.19 & 3429 & 0.71 & 4 (3--6) & $-4\pm5$ \\
+WX~Cep & 3.38 & 1381 & 0.69 & 4 (2--5) & $6\pm3$ \\
+TIC~55369219 & 3.96 & 622 & 0.27 & 3 (1--5) & $-2\pm2$ \\
+Gaia~2610 & 3.60 & 169 & 0.06 & 3 (0--9) & $3\pm3$ \\
+TIC~453059861 & 1.54 & 1135 & 0.77 & 1 (1--2) & $3\pm6$ \\
+\bottomrule
+\end{tabular}
+\tablecomments{Predicted values are medians of $|e\cos\omega|$ from Equation~(\ref{eq:forced}), with 16--84~per cent ranges. Measured values are corrected for light travel. The other ten triples have predictions below $10^{-5}$ and no detection. Gaia~6439 and Gaia~2610 are Gaia DR3 6439558201924841600 and 26100417474249344.}
+\end{table}
+
+\subsection{A larger sample of triples}
+\label{sec:triples}
+
+Twenty triples are too few for a firm test, so we selected a larger sample with a protocol that we fixed before we obtained its light curves. We searched the eclipsing binaries of DR4 and of two TESS catalogs \citep{Prsa2022, IJspeert2024} for stars with a DR4 outer orbit (same cuts as above), a pair period of 1--5~d, $P_3/P>10$ and two-minute TESS data. We found 381 that we had not timed before. The motion around the outer orbit changes the apparent period of the pair, so we fitted a separate period in each TESS sector. On 71 binaries timed earlier, this method agrees with the previous one within $2\sigma$ for 99~per cent. We kept the 136 systems with a timing error below 30~s and both eclipses deeper than 0.1~per cent.
+
+The protocol took the masses from the absolute magnitude, and the mass difference from the ratio of the eclipse depths. This gave the correlation described below, but sizes 3.2 times the prediction (1.7--4.0). We traced the difference to those inputs. Several of the pairs with the largest excess have a second star much smaller and lighter than we had assumed. We therefore replaced the masses and radii after we had seen this first result, and we checked the new procedure on DEBCat binaries before we applied it to the triples.
+
+We now fit the TESS light curve of each pair for the two radii, the ratio of surface brightness and the third light. The masses are those of two stars of the same age that reproduce these quantities and the absolute magnitude, on the tracks of \citet{Claret2004} or, below $0.8\,M_\odot$, on the mean dwarf sequence of \citet{Pecaut2013}. Where DR4 has the velocity amplitude of the brighter star (47 pairs), we use it too, and we allow for a 30~per cent chance that blended lines make it too small. For 44 DEBCat binaries the method, without velocities, recovers the mass ratio with a scatter of 0.03 and no bias. The depth ratio gives a scatter of 0.08, and mass ratios that are 0.13 too high for pairs with $m_2/m_1<0.8$. A single prediction is now uncertain by a factor of about 1.6. We allow for these errors, for light travel and for a share of pairs with free eccentricity, and we multiply the forced values by a common factor $\alpha$. The astrometry leaves an ambiguity of $180^\circ$ in the direction of periastron, so we compare only sizes here and return to the signs in Section~\ref{sec:sign}.
+
+The measured $|e\cos\omega|$ rises with the prediction (Figure~\ref{fig:triples}, which also shows the first 20 triples). The model with forced eccentricity is better than the one without it by $\Delta\ln L=48$, and none of 2000 permutations of the predictions among pairs of similar period gives such an improvement ($p=5\times10^{-4}$). After allowance for light travel, we detect $e\cos\omega$ above $3\sigma$ in 33 of the 41 binaries with predictions above $10^{-4}$ and in 13 of the other 95.
+
+The sizes agree with Equation~(\ref{eq:forced}). We find $\alpha=0.8$, with a 95~per cent range of 0.6--1.0. The 34 pairs in which the third star causes more than 20~per cent of the precession give $\alpha=0.8$ (0.6--1.0). The other 102, where tides, rotation and general relativity dominate, give 1.1 (0.7--1.9). The value is 0.8 for the 70 outer orbits within $15^\circ$ of edge-on and 0.9 (0.5--1.6) for the others. It stays between 0.7 and 1.0 if we ignore the velocities, change the metallicity by a factor of two, drop the 35 pairs that the tracks fit poorly, or keep only timing errors below 10~s, pairs with $P<3$~d or outer periods below 1500~d.
+
+The correlation depends on each input as expected. If we exchange the outer orbits among pairs of similar period, the improvement falls from $\Delta\ln L=48$ to a median of 6. If we exchange only the outer eccentricities it falls to 21, and if we exchange only the mass ratios it falls to 22. None of 1000 exchanges of each kind reaches the real value. A model that uses only the period and mass of the third star reaches 13.
+
+Not every eccentricity is explained. Of the 33 detections with predictions above $10^{-4}$, 21 lie within the 5--95~per cent range of the prediction. Ten exceed the prediction by more than a factor of three, and seven of those have $|e\cos\omega|>0.01$, which nearly coplanar forcing cannot produce in these systems. Such orbits may still be circularizing, or a tilted third star may excite them \citep{Fabrycky2007}. In the whole sample nine pairs have $|e\cos\omega|>0.01$. In five of them the outer orbit is more than $39^\circ$ from edge-on, and thus strongly tilted against the pair, compared with 33 of the other 127 ($p=0.07$). A few pairs have too little eccentricity. Two of the 23 most strongly predicted binaries lie below the 2.5~per cent point of their predicted distributions. One of them, TIC~441602378, has eclipses only 1.3 and 0.3~per cent deep and may not be a genuine eclipsing pair.
+
+KIC~5039441 (TIC~170740143) is the clearest well-measured exception. Its secondary eclipse is early by $302.2\pm1.3$~s in the Kepler data of 2009--2013 and by $292\pm17$~s in the TESS data of 2024--2025. After correction for light travel, $e\cos\omega=-2.7\times10^{-3}$. The third star passes in front of the pair, so the outer orbit is close to edge-on \citep{Borkovits2025}. From the DR4 orbit we predict $9\times10^{-4}$ (6--12). The Kepler eclipse times give a smaller outer eccentricity of 0.24, which lowers the prediction to $4\times10^{-4}$ (3--5). This third star does not force most of the eccentricity. Eccentricity that tides have not yet removed, or an unseen fourth body, could supply the rest.
+
+A second discrepancy concerns the closest pairs. Where the third star causes less than 3~per cent of the precession, the secondary eclipse is late in all ten pairs with a detected offset and $|e\cos\omega|<0.01$. Forced eccentricity should give both signs equally often. In half of these pairs, uneven light outside the eclipses could account for a third or more of the offset. If we add this effect to the timing errors, $\alpha$ for the whole sample remains 0.8 (0.6--1.0).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/triples_measured.pdf}
+\caption{Measured $|e\cos\omega|$ against the predicted forced value for the 136 triples of the larger sample and the first 20 triples (symbols with dark edges). Filled circles and diamonds are detections above $3\sigma$ after allowance for light travel, with $1\sigma$ errors. Triangles are 95~per cent limits ($|e\cos\omega|+2\sigma$). Horizontal bars are the 16--84~per cent ranges of the predictions for the detections, and the line marks equality. Predictions below $3\times10^{-8}$ are placed at the left edge. The detected share rises with the prediction. The detections near the top have eccentricities that nearly coplanar third stars cannot force.}
+\label{fig:triples}
+\end{figure}
+
+\subsection{Tilted orbits and V818 Tau}
+
+Equation~(\ref{eq:forced}) assumes that the orbits share a plane. V818~Tau, a known triple in the Hyades with $P_3=3078$~d and $e_3=0.35$ \citep{Torres2026}, shows what a tilt does. We integrated the secular equations for a small inner eccentricity and a tilted outer orbit, and checked them against six direct integrations (agreement within 7~per cent). A tilt of $20^\circ$--$40^\circ$ lowers the forced value for V818~Tau and can change its sign. Between about $75^\circ$ and $105^\circ$ its circular orbit is unstable, and near these limits the forced value becomes large.
+
+For V818~Tau the coplanar formula gives $3.1\times10^{-4}$ and we measure $(8.2\pm0.3)\times10^{-4}$ with the same sign. The outer orbit is inclined by $65^\circ$ to the sky, so the tilt is at least $21^\circ$. For most orientations of the node the prediction then has the wrong sign or size. It comes within 20~per cent of the measurement for only 3~per cent of the possible node angles, near a retrograde tilt of $120^\circ$--$130^\circ$. The known third star is therefore not a likely cause of this eccentricity, unless the tilt has that value.
+
+Such tilts are probably common. \citet{Tokovinin2026} studied 371 visual and astrometric orbits around eclipsing pairs. An excess of nearly edge-on orbits shows that $22\pm4$~per cent are aligned with the pair, to within about $17^\circ$, and the rest have random directions. We applied the same estimate to our larger sample and found $29\pm7$~per cent. The two values agree. The fraction is $43\pm11$~per cent for outer periods below 1000~d and $17\pm9$~per cent for longer ones, and \citet{Tokovinin2026} found the same trend.
+
+Triples observed by Kepler are aligned more often. \citet{Borkovits2016} derived the tilts of 62 of them from eclipse times. They are below $10^\circ$ in 29 and below $30^\circ$ in 43 \citep{Tokovinin2017}, with a second group near $40^\circ$. A tilt can be derived this way only if the third star measurably perturbs the inner orbit, which favors close outer orbits. This selection may explain part of the difference, but we have not tested it.
+
+The coplanar formula is therefore an assumption for most of our triples. The measured sizes do not yet show a difference between outer orbits near edge-on and the others (Section~\ref{sec:triples}).
+
+\subsection{The sign of the eccentricity}
+\label{sec:sign}
+
+The third star should also fix the sign of $e\cos\omega$, that is, whether the secondary eclipse is early or late. Astrometry alone cannot predict it, because it does not show which end of the outer orbit is nearer to us. Eclipse times can. As the pair moves around the third star, all its eclipses are late when it is on the far side and early when it is on the near side. We fitted this delay to the eclipse times of all available TESS sectors, with the shape of the outer orbit taken from DR4 and only its direction and amplitude free. Of the 136 triples, 104 have at least two sectors, and 62 give a clear direction. Their amplitudes are 1.1 times the DR4 prediction in the median. In eight triples of the two samples the DR4 velocities of the pair show the direction independently, and all eight agree.
+
+We fixed the rules of the test before we compared any predicted sign with a measured one, although we already knew the measured sizes and signs. We first applied them with the masses from the eclipse depths, where 11 of 18 signs matched. Here we use the new masses, which also show which star is heavier. The outer orbit is taken as coplanar with the pair and in the same sense. The test uses the detections with $|e\cos\omega|<0.01$, a prediction above $10^{-5}$, and a direction and a heavier star that are both clear, which leaves 17.
+
+The signs match in 12 of the 17. Random reassignment of the predicted signs gives at least as many matches with a probability of 0.08. Of the 15 pairs with predictions above $10^{-4}$, 12 match ($p=0.03$).
+
+This is about what the forced eccentricity should give. Including the errors of the masses and orbits, we expect 14 matches of 17 if a third star with a tilt below $40^\circ$ forced every detected eccentricity, and 12 or fewer would then occur with a probability of 0.12. If 60~per cent of the detections were forced in this way, we would expect 12. The signs therefore agree with the sizes, but they are too few to confirm the effect independently.
+
+\section{Residual eccentricity}
+\label{sec:pop}
+
+\subsection{The circular group}
+
+We fix $\beta=1$ and describe $e\cos\omega$ in the 159 systems (66 from DEBCat and 93 held out) by two zero-centered Gaussian components. A narrow one of width $s$ and fraction $f$ represents circularized orbits, and a broad one represents eccentric orbits. A Gaussian of width $s$ in $e\cos\omega$ with random $\omega$ corresponds to a Rayleigh distribution of $e$ with a median of $1.18\,s$, so this model averages over the angle of periastron and over any slow apsidal motion. We marginalize over a common scale factor of the timing errors, with a log-normal prior of width 0.15, and over an extra scatter in seconds, constant for all systems, that absorbs spots. The prior on $s$ is flat in $\ln s$ above $10^{-7}$.
+
+The narrow group holds $f=0.74\pm0.04$ of the systems. Its width is
+\begin{equation}
+s < 2.1\times10^{-5} \quad (95~{\rm per~cent~confidence}),
+\label{eq:s}
+\end{equation}
+for a prior flat in either $\ln s$ or $s$. With DR3 velocities and 101 systems the limit was $2.7\times10^{-5}$. The best value is near $1.5\times10^{-5}$, and $s=0$ is worse by $\Delta\ln L=3.6$. This preference depends on the model of the extra scatter: it vanishes if the scatter grows with the period, and rises to $\Delta\ln L=6.0$, with $s=(1.6\pm0.4)\times10^{-5}$, if the scatter follows the variability of the stars. The median error of a single system is $2.5\times10^{-5}$. We therefore quote a limit. Table~\ref{tab:sub} gives limits for subsamples, and Figure~\ref{fig:ecosw} shows the individual values.
+
+The model recovers known widths. In 18 simulated samples with the real errors and $s=0$, the limits range from 0.4 to $0.9\times10^{-5}$. In 18 samples with $s=3\times10^{-5}$ the median widths are 2.3 to $3.7\times10^{-5}$, and no limit falls below the true width. The real limit is weaker than the simulated ones for $s=0$, so the data contain either a small real width or some scatter beyond our error model.
+
+Part of this scatter follows the variability of the stars. We measured the modulation outside eclipse that is not symmetric about the eclipses, together with the residual scatter in one-hour bins. If the extra scatter is proportional to this quantity instead of constant, the likelihood improves by $\Delta\ln L=8.5$ with the same number of parameters. None of 42 random reassignments of the variability among the stars gives such an improvement. The factor is 2.1~s per 1000~ppm. One star, V414~Pup, supplies about half of the preference. Spots are the likely source. In contact binaries observed by Kepler, they shift the primary and secondary eclipses in opposite directions \citep{Tran2013}, which changes the interval that we measure.
+
+The limit on $s$ does not depend strongly on these choices. It is $2.2\times10^{-5}$ with scatter proportional to variability or with the error scale fixed at unity, $2.0\times10^{-5}$ with a free error scale, $1.7\times10^{-5}$ with scatter proportional to the period, and $2.7\times10^{-5}$ with the raw timing errors. The less variable half of the sample gives $2.4\times10^{-5}$ and the more variable half $1.6\times10^{-5}$.
+
+Without the light-travel correction the same analysis would return $s=(2.9\pm0.5)\times10^{-5}$, an apparent detection. The correction is thus required for any claim about eccentricity at this level.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ecosw_dr4.pdf}
+\caption{$|e\cos\omega|$ after the correction for light travel, against orbital period. Filled circles are detections above $4\sigma$ with $1\sigma$ errors, and open triangles are approximate 95~per cent limits ($|e\cos\omega|+2\sigma$). Purple marks primaries above $1.3\,M_\odot$ and gold marks the rest. The gray band is the limit on the width of the circular group. Most orbits below 6~d are circular within the errors.}
+\label{fig:ecosw}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Width and fraction of the circular group.}
+\label{tab:sub}
+\begin{tabular}{lccc}
+\toprule
+Sample & $N$ & $s$ limit ($10^{-5}$) & $f$ \\
+\midrule
+All & 159 & 2.1 & $0.74\pm0.04$ \\
+DEBCat & 66 & 3.6 & $0.62\pm0.06$ \\
+Held-out & 93 & 1.9 & $0.82\pm0.04$ \\
+$P<3$~d & 78 & 2.3 & $0.88^{+0.03}_{-0.04}$ \\
+$3\leq P<6$~d & 55 & 0.8 & $0.71\pm0.06$ \\
+$P\geq6$~d & 26 & 2.9 & $0.34\pm0.09$ \\
+$M_1\geq1.3\,M_\odot$ & 93 & 1.8 & $0.79\pm0.04$ \\
+$M_1<1.3\,M_\odot$ & 66 & 3.3 & $0.66\pm0.06$ \\
+Companion in DR4 & 35 & 3.9 & $0.69^{+0.07}_{-0.08}$ \\
+No companion in DR4 & 124 & 1.5 & $0.74\pm0.04$ \\
+\bottomrule
+\end{tabular}
+\tablecomments{Limits are at 95~per cent confidence with a prior flat in $\ln s$. The held-out samples were selected to have $e<0.05$, which raises their $f$. A companion in DR4 is an astrometric orbit, an acceleration or a resolved star. The limit for $P\geq6$~d depends on the prior, because the extra scatter in that group reaches its upper bound of 15~s.}
+\end{table}
+
+Fifteen systems have $|e\cos\omega|$ between $10^{-4}$ and $3\times10^{-3}$ at more than $4\sigma$. Examples are V2080~Cyg ($-1.2\times10^{-4}$), UX~Men ($5.6\times10^{-4}$), EI~Cep ($1.0\times10^{-3}$) and CM~Dra ($-1.7\times10^{-3}$). Orbits with small but real eccentricity therefore exist, although spots may shift the active stars among them. We now ask whether third stars cause them.
+
+\subsection{Third stars detectable with Gaia}
+
+A third star that forces a measurable eccentricity must be close and massive, so it also moves the pair by a measurable amount. We estimated how often DR4 would reveal it. We gave each of the 159 binaries simulated companions, with the period-dependent frequency of \citet{Tokovinin2006}, the period distribution of solar-type binaries \citep{Raghavan2010} cut at the stability limit, uniform mass ratios, and uniform $e_3$ up to 0.8. The errors of the DR4 orbits in our sample suggest that an orbit is found if the photocenter semimajor axis exceeds about 0.12~mas for periods below 900~d, with a limit that rises as the square of the period up to 3500~d. We count an acceleration if it exceeds 0.06~mas~yr$^{-2}$.
+
+With these assumptions DR4 gives an orbit for 82~per cent of the third stars that force $|e\cos\omega|>2.7\times10^{-5}$, and an orbit or an acceleration for 92~per cent. The first number is 71 or 87~per cent if the limits are doubled or halved. The median outer period of these stars is 480~d, well inside the time span of DR4. The estimate may be optimistic. It predicts 23 orbits and 25 accelerations in the sample, and DR4 lists 14 and 11. If incompleteness of DR4 causes the whole difference, the shares fall to about one half.
+
+DR4 therefore provides a test of the small eccentricities. Of the 159 binaries, 13 have $|e\cos\omega|<10^{-3}$ detected above $4\sigma$. Two of them have an outer orbit in DR4 (both are in Table~\ref{tab:third}) and FM~Leo has an acceleration. V818~Tau and TIC~30122338 have no companion solution, but their single-star fits are poor (RUWE of 4.4 and 6.3). The other eight, among them UX~Men, V2080~Cyg and V442~Cyg, show no sign of a companion, apart from an orbit below our significance limit in TIC~458842028. For each of the eight, DR4 should have revealed 82 to 100~per cent of the third stars that can force the measured value. Coplanar third stars are thus an unlikely explanation for most of these eight.
+
+
+
+\subsection{Contribution to the population}
+
+The simulated companions give 11 (5--17) of the 159 binaries a detectable forced eccentricity, and we detect 42 eccentric orbits. Between $10^{-4}$ and $10^{-3}$ the simulation predicts 6 and we find 10. Above $10^{-3}$ it predicts 4 and we find 29. The simulation assumes coplanar orbits, so tilted third stars that drive large oscillations of the eccentricity \citep{Fabrycky2007} are not included. At small eccentricity, third stars are a significant part of the population but need not be the only cause.
+
+They may also broaden the circular group. The 35 binaries with any companion solution in DR4 allow a width up to $3.9\times10^{-5}$, and the 124 without one give $s<1.5\times10^{-5}$ (Table~\ref{tab:sub}). The difference is suggestive, but neither width is detected.
+
+\section{Comparison with tidal theory}
+\label{sec:tides}
+
+We computed how much circularization main-sequence tides can have supplied to each DEBCat system by its present age. We used the evolutionary tracks of \citet{Claret2004, Claret2006, Claret2007} for $Z=0.01$, 0.02 and 0.04, with and without convective overshooting. They tabulate the surface gravity, the luminosity and the tidal constant $E_2$ of the dynamical tide \citep{Zahn1977}. The age of each binary follows from its two radii at the measured masses, with a floor of 2~per cent on the radii for the errors of the models. We integrated the damping rate from the zero-age main sequence to that age, with radiative damping above $1.3\,M_\odot$ and the turbulent friction of \citet{Hurley2002} below it. Random draws of the masses, metallicity and overshooting give the uncertainty. The typical age error is 20~per cent (half of the 95~per cent range). The tracks begin at $0.8\,M_\odot$. We extend them to $0.75\,M_\odot$ and leave out four systems with a less massive star, which leaves 62. Both damping rates assume synchronous rotation, and we do not reduce the friction for tides that are faster than the convection. An orbit born with $e=0.1$ needs about eight $e$-foldings to reach $e\approx3\times10^{-5}$.
+
+Figure~\ref{fig:tide} shows the result. Of the 32 circular systems with primaries above $1.3\,M_\odot$, 26 have received less than one $e$-folding, and 25 of these do so at 97.5~per cent confidence. The number is still 18 if the damping is ten times stronger. It does not depend on the ages, because the same 26 systems would remain below one $e$-folding at the end of the main sequence. In seven of the 32 the tracks do not fit both radii well ($\chi^2>9$); of the other 25 systems, 23 are below one. Radiative damping on the main sequence cannot have circularized most of these binaries. TV~Nor ($P=8.5$~d, $R_1/a=0.07$) is the extreme case, with at most about $4\times10^{-6}$ of an $e$-folding. Of the ten circular systems below $1.3\,M_\odot$, eight have more than eight $e$-foldings. The other two, V505~Per and UZ~Dra, have thin convective envelopes for which the friction is uncertain. With the reduction for fast tides found in simulations the friction would be much weaker in all ten \citep{Barker2022}. One cool system, TYC~4749-560-1, remains eccentric although it exceeds eight. Its masses are nearly equal, so only a third star with a period below about 60~d could force the measured value, and DR4 lists no companion.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/tide_tracks.pdf}
+\caption{Number of circularization $e$-foldings from the zero-age main sequence to the present age, against the radius of the primary star in units of the separation. Vertical lines are 95~per cent ranges. Purple symbols are systems with primaries above $1.3\,M_\odot$ (radiative damping), and gold symbols are the rest (turbulent friction). Filled circles are circular within our errors, and crosses are eccentric. The solid line marks one $e$-folding, and the dashed line marks the eight needed to take $e=0.1$ to $3\times10^{-5}$. Many circular binaries with radiative envelopes lie far below both lines.}
+\label{fig:tide}
+\end{figure}
+
+The mismatch for hot stars is known from the periods and separations at which circular orbits appear \citep{Justesen2021, IJspeert2024}. Our timing sharpens it. These orbits are not merely below a threshold of $10^{-2}$; as a group they are circular to a few times $10^{-5}$. Weak damping that began at moderate eccentricity would leave many of them in between. Either the dissipation in these stars is much stronger than this prescription gives, or the orbits were circularized before the main sequence, when the stars were larger and convective, as \citet{ZahnBouchet1989} found for stars of 0.5--$1.25\,M_\odot$. That result relies on a turbulent friction that recent simulations do not support, and \citet{Barker2022} finds that inertial waves are more effective in such stars. The present data do not separate the two. Third stars do not remove the problem. A tilted third star can shrink an orbit with the help of tides \citep{Fabrycky2007}, but the last eccentricity must still be damped near the present separation.
+
+Recent work favors circularization before the main sequence. In Gaia spectroscopic binaries, the period below which orbits are circular falls from 6.5~d at 5700~K to 2.5~d at 6800~K, with little or no dependence on age \citep{Bashi2023}. \citet{Mirouh2023} computed $E_2$ from new stellar models and found that it drops by several orders of magnitude during the main sequence. In their simulated clusters the eccentricities depend more on the initial orbits than on tides. The orbits were also short early enough. \citet{Moe2026} found that more than 85~per cent of binaries with periods below 5~d reached them while the stars were still embedded in gas.
+
+\citet{ZanazziWu2021} proposed a mechanism for this phase. As a young star contracts, its gravity modes can stay in resonance with the orbit and damp it. They found that this circularizes orbits with periods up to 3.5~d for solar-type stars and 5.4~d for stars of $2\,M_\odot$, or about one third less if the waves break. Sixteen of our 26 weakly damped circular systems have primaries of 1.3--$2\,M_\odot$. Of these, 12 have periods below 3.5~d and 15 below 5.4~d, so the mechanism could account for most of them. Our timing adds a requirement: it must reduce the eccentricity to a few times $10^{-5}$, and not only below $10^{-2}$.
+
+Third stars are not the only possible source of a nonzero width. \citet{Phinney1992} showed that the fluctuating quadrupole moment of a convective star excites the eccentricity while tides damp it \citep[see also][]{Lanza2001, Ginzburg2022}. In equilibrium the energy of the eccentric motion, $e^2 G m_1 m_2/(2a)$, is about that of a single convective eddy. We evaluated Phinney's sum over the convective layers for an isentropic envelope with the density of the Sun's at its base. For two such stars at $P=3$~d it gives $e\sim10^{-6}$, more than ten times below our limit. Even this is an upper bound, because it includes eddies that turn over more slowly than the orbit, and those contribute little. Convection in main-sequence stars is therefore too weak to cause the eccentricities that we detect.
+
+The effect may have been stronger before the main sequence. For two fully convective stars of $2\,M_\odot$, $4\,R_\odot$ and $10\,L_\odot$ at the same period, the same sum gives at most $2\times10^{-5}$. \citet{Phinney1992} also showed that the eccentricity freezes when the convective envelope shrinks faster than the tides can damp the orbit. A relic of this size could survive in stars that now have radiative envelopes, and it would lie close to our limit.
+
+\section{What third stars change}
+\label{sec:meaning}
+
+A small eccentricity is often read as a sign that tides have not yet finished. Our results show that this reading is unsafe below about $10^{-3}$. A forced eccentricity does not decay while the third star keeps its orbit, however strong the tides are. Before a small eccentricity is used to measure tidal dissipation, a third star must be excluded, and DR4 can now do this for most of the third stars that matter.
+
+The forced eccentricity takes a simple form where the third star causes most of the precession. Equation~(\ref{eq:forced}) then reduces to
+\begin{equation}
+e_{\rm f} \approx \frac{5}{4}\,\frac{m_1-m_2}{M}\,\frac{a}{a_3}\,\frac{e_3}{1-e_3^2} ,
+\label{eq:sat}
+\end{equation}
+which contains neither the mass of the third star nor any property of tides. The shape of the inner orbit is then set by the masses of the pair and by the outer orbit alone. The theory of \citet{Breiter2026} for eclipse times in compact coplanar triples, which omits tides, has the same limit. They also note that a circular inner orbit is then no longer a solution. The sizes in the pairs where the third star causes more than 20~per cent of the precession agree with the prediction ($\alpha=0.8$, 0.6--1.0).
+
+Figure~\ref{fig:regime} shows where a third star prevents a measurement of tides from the eccentricity. Tidal damping acts only on the part of the eccentricity that is not forced. A measured eccentricity below the forced value therefore says little about the strength of the damping. For a typical triple in our sample with $P=3$~d, the forced eccentricity exceeds $10^{-4}$ if $P_3$ is below about 1900~d, and it exceeds the width of our circular group if $P_3$ is below about 3600~d. These limits are longer for wider pairs, more unequal masses and more eccentric outer orbits.
+
+The periods alone already separate the measured triples to some degree (Figure~\ref{fig:regime}a), although their masses and outer eccentricities differ. Two numbers place every triple on the same map: the forced eccentricity that the third star would cause if it dominated the precession, and the ratio of its precession rate to the rate from tides, rotation and general relativity. Our 156 triples follow this map (Figure~\ref{fig:regime}b). We detect an eccentricity in 39 of the 52 triples with a forced value above $10^{-4}$, and in 11 of the other 104. To compare the two groups, we drew the position of each system many times from the errors of its masses, radii and orbits, and we smoothed the draws with a Gaussian kernel. The region that holds half of the detected systems lies entirely above the width of our circular group, while most of the corresponding region for the undetected systems lies below it. The dashed line in Figure~\ref{fig:regime}b marks equal rates. Far to the right of it, the forced eccentricity hardly depends on how the stars respond to tides, so it contains almost no information about their tidal properties.
+
+Where tides cause most of the precession, the forced eccentricity depends on how strongly the stars are distorted, and thus on their internal structure. \citet{Batygin2009} used the same dependence to study the interior of the planet HAT-P-13b. \citet{Buhler2016} then timed two of its secondary eclipses, as we do for stars. They found an eccentricity of $0.0070\pm0.0010$ and, from it, a core of less than 25 Earth masses (68~per cent confidence). In the 102 pairs where tides, rotation and relativity dominate, the sizes agree with the precession computed from stellar models ($\alpha=1.1$, 0.7--1.9). The test is still weak. With velocities of both stars and well-measured outer orbits, nearly circular triples could measure how strongly the stars are distorted.
+
+Third stars do not solve the older problem of hot binaries. Most circular pairs with radiative envelopes are too circular for standard damping (Section~\ref{sec:tides}), and an additional source of eccentricity makes this harder to explain.
+
+\section{Limitations}
+\label{sec:limits}
+
+The comparison of Table~\ref{tab:third} rests on four detections, and its cuts were not fixed in advance. Only two of the four have a predicted sign. The larger sample had a fixed protocol, but we changed its masses and radii after we had seen the first result. The new procedure was tuned only on DEBCat binaries, and the correlation is equally strong with either set of masses ($\Delta\ln L=46$ and 48). The agreement in size, however, needs a test on new systems. The new masses assume that the stars have not exchanged mass, and the sample assumes that the eclipsing pair dominates the light of the astrometric source. The predictions need the outer eccentricities, and these are less secure than the periods. For 22 triples with Gaia DR3 orbits, \citet{Czavalinga2023} confirmed the outer periods with eclipse times but advised caution with the other elements. The comparisons use the coplanar formula, although most of the outer orbits may be tilted and the orientations of their nodes are unknown. Close third stars on tilted orbits can also excite free eccentricity \citep{Fabrycky2007}, which could cause part of the correlation. Velocities of both stars in the most strongly predicted pairs would give their masses directly. They would also show whether the late secondary eclipses of the closest pairs come from light travel. \citet{Islam2026} lists 1668 eclipsing binaries with outer orbits in DR4, so a larger sample is also possible.
+
+The narrow group is defined by timing, so it measures $e\cos\omega$ and not $e$ in any one system. The extra scatter and $s$ are partly degenerate, because most of the periods lie within a factor of a few of each other. The eight best binaries hold most of the weight in the detection of light travel. Our tidal comparison takes the radii, ages and $E_2$ from stellar tracks, but the mass of the convective envelope from a fitting formula, so it is less certain for primaries of 1.2--$1.3\,M_\odot$. It omits damping before the main sequence. Of the three held-out tests of the light-travel term, only the first met all its preset criteria. The second was too weak, and the third found a strong correlation with too small a slope.
+
+The method is not a competitive way to weigh stars. For YZ~Cas a timing error of 1.5~s corresponds to an error of 0.02 in mass ratio, and a residual eccentricity of $2\times10^{-5}$ would add 0.08. Velocities do better.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+Third stars keep some close binaries from becoming circular. A third star on an eccentric orbit forces a small eccentricity on the inner pair, and tides do not remove it. In 136 eclipsing binaries with outer orbits in Gaia DR4, we detect an eccentricity in 33 of the 41 pairs where the predicted $|e\cos\omega|$ exceeds $10^{-4}$, but in only 13 of the other 95. None of 2000 permutations of the predictions gives such a strong correlation ($p=5\times10^{-4}$). Most of it is lost if we exchange only the eccentricities of the outer orbits, or only the mass ratios of the pairs.
+
+The sizes agree with the prediction for coplanar orbits as well. The measured values are 0.8 times the predicted ones, with a 95~per cent range of 0.6--1.0. The agreement holds where the third star causes much of the precession and also, within wider errors, where tides, rotation and general relativity dominate. The sign of $e\cos\omega$ matches in 12 of the 17 pairs that we can test. We expect about this number if third stars force most of the detected eccentricities, but the sample is too small to confirm the effect from the signs alone ($p=0.08$).
+
+A small eccentricity is therefore not always a remnant of an earlier, more eccentric orbit. It can last as long as the third star keeps its orbit, however strong the tides are. Below about $10^{-3}$, a third star must be excluded before the eccentricity is used to measure tides. DR4 makes this possible for many systems. We estimate that it gives an orbit for about 80~per cent of the third stars that can force a measurable eccentricity, or for one half if DR4 is less complete than we assume.
+
+Third stars do not explain every small eccentricity. KIC~5039441 is more eccentric than its known third star can explain. In our separate sample of 159 detached binaries, 13 have a detected $|e\cos\omega|$ below $10^{-3}$, and only three of them show a companion in DR4: two have an orbit and one has an acceleration.
+
+Many close binaries are circular to high precision. About 74~per cent of the 159 binaries, which have periods of 1--15~d, belong to a group whose $e\cos\omega$ has a width below $2.1\times10^{-5}$ (95~per cent confidence). This limit requires the known correction for light travel, which we also detect in the data. Without the correction, the same data would show a false width of $3\times10^{-5}$.
+
+The circular orbits of hot binaries remain a problem for tidal theory. Of 32 circular binaries with primaries above $1.3\,M_\odot$, 26 have received less than one $e$-folding of standard radiative damping on the main sequence. Either the dissipation is stronger than this theory predicts, or the orbits became circular before the main sequence. Third stars do not change this conclusion, because they add eccentricity and do not remove it.
+
+\begin{acknowledgments}
+This paper includes data collected by the TESS and Kepler missions and obtained from the Mikulski Archive for Space Telescopes. It has made use of data from the European Space Agency mission Gaia, processed by the Gaia Data Processing and Analysis Consortium, of the DEBCat and SB9 catalogs, of the VizieR catalogue access tool, and of NASA's Science Explorer. The analysis code, the data tables and this manuscript are available at \url{https://github.com/guillochon/circular-to-the-second}. The analysis code and the text were prepared with the assistance of Claude (Anthropic). % style-ok
+\end{acknowledgments}
+
+\facilities{TESS, Kepler, Gaia}
+
+\software{Astropy \citep{Astropy2022}, ellc \citep{Maxted2016}, Matplotlib \citep{Hunter2007}, NumPy \citep{Harris2020}, PHOEBE \citep{Prsa2016, Conroy2020}, SciPy \citep{Virtanen2020}}
+
+\appendix
+
+\section{Checks of the light-travel term}
+\label{app:checks}
+
+\subsection{Further held-out tests}
+
+We applied the procedure of the first held-out test, with a new protocol fixed in advance, to the sample from \citet{Chen2026}. One star gave no measurement, three were ambiguous in sign, and 25 had errors above 10~s (two of them also ambiguous). The remaining 23 give $\beta=0.1$ ($-0.1$ to 0.7) with $p=0.38$, which does not meet the criterion. Before the measurement we expected a power of 0.69, but the result was less informative. In simulations with the errors of these 23 stars, a true delay gives $p<0.05$ in only 35~per cent of cases and a value of $\beta$ this low in 20~per cent. The two held-out samples together give $\beta=0.8$ (0.1--1.2) with $p=0.012$.
+
+With DR4 velocities in place of DR3, the first sample gives $\beta=0.9$ ($-0.1$ to 1.4, $p=0.011$, 31 stars) and the second $\beta=1.5$ (0.6--2.6, $p=0.029$, 14 stars). The third sample had its own protocol, fixed before we obtained any light curve, with the same three criteria. Of 77 stars, 71 were measured and 46 met the limits. They give $\beta=0.5$ (0.0--0.9) with $p=5\times10^{-4}$. The correlation with the prediction is strong, but the range neither excludes 0 nor includes 1, so this sample fails two of the three criteria. All 90 held-out stars with DR4 velocities give $\beta=0.7$ (0.3--1.0) with $p=5\times10^{-4}$.
+
+A low $\beta$ is expected if some predictions have the wrong sign. In DEBCat the more massive star is the cooler one in 13 of 78 systems with predicted offsets above 3~s, which would lower $\beta$ to about 0.75. The 50 held-out stars whose sign is known from the velocity phase give $\beta=0.8$ (0.2--1.2) with $p=0.005$. This last comparison was not part of any protocol. The 29 of them in the third sample still give a low value, 0.6 ($-0.2$ to 1.0), with $p=0.014$.
+
+\subsection{Eight well-timed binaries}
+
+Nine DEBCat systems have predicted offsets above 9~s and final errors below 6.5~s. TZ~Men is clearly eccentric ($e\cos\omega=0.016$). We fit the other eight with full light-curve models, using every sector in our data. The models are computed with \texttt{ellc} \citep{Maxted2016} and include tidally distorted stars, limb darkening, mutual heating, gravity darkening and third light. The offset of the secondary eclipse is a free parameter. We repeated the fits without third light, without heating, with a quadratic trend, and with a spot.
+
+Table~\ref{tab:eight} lists the results. The error combines the formal error (times 1.2, and increased where the sectors disagree), the spread over photometric choices, the spread over models, half the difference between the template and model values, and the rotation effect described below. The eight offsets agree with light travel ($\chi^2=5.3$ for eight systems) and exclude zero ($\chi^2=491$). Their weighted ratio to the prediction is $0.98\pm0.04$. YZ~Cas carries much of the weight; without it the ratio is $0.94\pm0.07$, with $\chi^2$ of 5.3 and 184 for seven systems. If no error is allowed to be smaller than that of the template fit, the ratio is $0.96\pm0.08$.
+
+\begin{table}[t]
+\centering
+\caption{Offsets of the eight well-timed binaries.}
+\label{tab:eight}
+\begin{tabular}{lcccc}
+\toprule
+System & $P$ & Predicted & Measured & $e\cos\omega$ \\
+ & (d) & (s) & (s) & ($10^{-5}$) \\
+\midrule
+YZ~Cas & 4.47 & 21.2 & $21.2\pm1.2$ & $0.0\pm0.5$ \\
+V4089~Sgr & 4.63 & 20.4 & $17.0\pm5.0$ & $-1.3\pm1.9$ \\
+TV~Nor & 8.52 & 13.2 & $13.8\pm2.0$ & $0.1\pm0.4$ \\
+V2154~Cyg & 2.63 & 12.0 & $10.8\pm2.4$ & $-0.8\pm1.7$ \\
+V396~Cas & 5.50 & 11.4 & $12.4\pm1.9$ & $0.3\pm0.6$ \\
+V788~Cen & 4.97 & 10.2 & $7.1\pm1.9$ & $-1.2\pm0.7$ \\
+V1229~Tau & 2.46 & 9.8 & $9.1\pm1.4$ & $-0.5\pm1.0$ \\
+HD~60637 & 1.45 & 9.3 & $16.9\pm7.2$ & $9.5\pm9.1$ \\
+\bottomrule
+\end{tabular}
+\tablecomments{Measured values average the template and light-curve-model results. Errors are $1\sigma$ and include the choice of photometry and model, but not the errors of the predictions (0.2--1.0~s).}
+\end{table}
+
+\subsection{Effects that could imitate the delay}
+
+An asymmetric eclipse can shift a fitted midpoint. We looked for any such effect that always has the sign of light travel.
+\begin{itemize}
+\item Heating, gravity darkening and third light shift the offset by less than 0.001~s in noiseless models, because they are symmetric about each eclipse.
+\item Doppler beaming combined with rotation does have the sign of light travel. The eclipsing star first covers one limb of a rotating star, which is brighter or fainter than the other. For synchronous rotation the effect is 0.07--1.2~s in the eight systems. We include the full value in the error.
+\item Spots shift the offset by about 5--16~s (rms) for each 1000~ppm of modulation they cause outside eclipse, with either sign. The eight stars vary by 60--430~ppm in the term that is antisymmetric about eclipse.
+\end{itemize}
+
+Spots are the largest risk. A model with a free spot and no constraint from the light outside eclipse can move the offset by several seconds, and in YZ~Cas by 34~s in a much poorer fit. When the spot must respect the observed modulation, the offset changes by less than 2.5~s in seven of the eight stars, and by 6~s in V4089~Sgr. These changes are in the errors of Table~\ref{tab:eight}. Spots of random sign cannot produce an offset that matches the predictions star by star, but they do broaden the distribution of Section~\ref{sec:pop}.
+
+\subsection{Comparison with Kepler}
+
+Twelve stars have both published Kepler eclipse times \citep{Gies2015} and TESS offsets with errors below 10~s. Nine agree within $2\sigma$. We measured the Kepler light curves of the other three, and of KIC~5738698 and KIC~10156064, with the method used for TESS. In KIC~10191056 the offset drifts steadily by $1.81\pm0.16$~s~yr$^{-1}$ through both data sets, from 103~s to 136~s; its orbit has $e\cos\omega\approx10^{-3}$, and slow apsidal motion or a third body could cause the drift. KIC~3327980 drifts by $1.16\pm0.27$~s~yr$^{-1}$, which accounts for most of the difference between its Kepler and TESS values.
+
+For KIC~4848423 the published times imply $x=53.2\pm2.2$~s, but we find $6.2\pm3.2$~s from the Kepler light curve and $0.4\pm2.6$~s from TESS. The published times and ours follow each other from eclipse to eclipse with a scatter of 3--5~s, but the published secondary eclipses are later by a constant 42~s, and the primary eclipses earlier by 8~s. The period is 146.995 Kepler exposures, so every eclipse is sampled at nearly the same phases and the zero point of an eclipse template is poorly fixed. \citet{Gies2015} smoothed their templates to limit this problem. They also fit a third body to this star, whose light-travel delay is common to both eclipses. The published recipe, applied to the Kepler fluxes with nine choices of binning and smoothing, gives $-17$ to 28~s for this star and does not reproduce 53~s. The cause of the difference remains unknown. A second star, KIC~4665989, also differs between the published times ($11.5\pm0.2$~s) and our Kepler measurement ($7.4\pm1.0$~s).
+
+\subsection{Geometry}
+
+For the parameters of YZ~Cas, a PHOEBE model \citep{Prsa2016, Conroy2020} gives an offset of 20.6~s with light travel and 0.3~s without it, where the second value is numerical noise. Equation~(\ref{eq:x}) gives 21.2~s. We compute the \texttt{ellc} models without light travel and fit the offset as a free parameter. \citet{Conroy2018} obtain the same delay from the unequal transverse velocities of the two stars, and they add a term for the motion of the center of mass. We traced the light paths for a center of mass that moves uniformly across the sky at up to 100~km~s$^{-1}$. The motion shifts both eclipses by the same amount, and the offset $x$ does not change.
+
+%% ---- END BODY ----
+
+\bibliographystyle{aasjournalv7}
+\bibliography{references}
+
+\end{document}

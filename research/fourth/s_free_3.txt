@@ -1,0 +1,1 @@
+<3% | LT mass ratios free | N=60 dlnL=5.7 p=0.1194 alpha=5.40 (1.19-9.67) dlnL(alpha=1)=2.1; unequal share 0.50 circ 0.85 lnL 390.7

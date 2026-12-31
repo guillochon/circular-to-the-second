@@ -1,0 +1,1 @@
+SELECT s.*,g.ra AS gra,g.dec AS gdec,g.pmra AS gpmra,g.pmdec AS gpmdec,g.parallax AS gplx,g.phot_g_mean_mag,g.bp_rp FROM gaiadr4.nss_two_body_orbit AS s JOIN gaiadr4.gaia_source AS g ON s.source_id=g.source_id WHERE s.solution_type='EclipsingSpectroSB2'

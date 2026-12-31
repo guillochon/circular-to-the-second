@@ -1,0 +1,2 @@
+const fs=require('fs');let s=fs.readFileSync('nb4.js','utf8');
+s=s.replace("sg.push(a);","sg.push(a);{const b=[(m1*x[0]+m2*x[1])/M-x[2],(m1*y[0]+m2*y[1])/M-y[2]],u=[(m1*vx[0]+m2*vx[1])/M-vx[2],(m1*vy[0]+m2*vy[1])/M-vy[2]],o=ev(b[0],b[1],u[0],u[1],M+m3);CC+=(s[0]*o[0]+s[1]*o[1])/a/Math.hypot(...o);CN++}").replace("let S=[0,0]","let CC=0,CN=0,S=[0,0]").replace("console.log(JSON","console.log('J',J,'mean cos angle',(CC/CN).toFixed(3));if(0)console.log(JSON");fs.writeFileSync('nb4a.js',s);

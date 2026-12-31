@@ -1,0 +1,1 @@
+detached <.3 | LT mass ratios old | N=44 dlnL=10.8 p=0.0100 alpha=1.78 (0.69-4.51) dlnL(alpha=1)=9.4; unequal share 0.00 circ 0.70 lnL 240.9

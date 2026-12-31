@@ -1,0 +1,1 @@
+kf 2.0 all: dlnL(a=1) 26.3 max 43.2 alpha 4.47 (2.57-6.08) | third>20%: dlnL(a=1) 10.5 max 14.4 alpha 2.05 (1.08-3.81) | 3-20%: dlnL(a=1) 6.7 max 19.0 alpha 5.72 (3.86-8.91) | <3%: dlnL(a=1) 0.8 max 10.2 alpha 8.52 (4.50-9.92)

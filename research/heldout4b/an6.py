@@ -1,0 +1,15 @@
+"""Results of protocol6.md"""
+import os; os.environ['OPENBLAS_NUM_THREADS']='1'
+import sys,numpy as np,pandas as pd,multiprocessing as mp; sys.path[:0]=['../trip']; from ftest import *
+def get(nm='main'): T=pd.read_pickle(f'T6_{nm}.pkl'); z=np.load(f'Z6_{nm}.npz'); return T,z['Z'],z['LT']
+def go(a):
+    nm,v,key,np_,dip=a; import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS); T,Z,_=get(v); k=np.asarray(eval(key,{'np':np},{c:T[c] for c in T.columns}|{'T':T})); k=k*np.ones(len(T),bool); k=k.astype(bool); u=T[k]; ee=np.hypot(u.ee,u.dip2) if dip else u.ee
+    r=test(u.e.values,np.asarray(ee),np.abs(Z[k]),u['lt'].values,u.slt.values,u.P.values,np.random.default_rng(1),np_); i1=np.argmin(abs(AG-1)); return f"{nm:46s} N={r['n']:3d} dlnL={r['stat']:5.1f} p={r['p']:.4f} alpha={r['med']:.2f} ({r['lo']:.2f}-{r['hi']:.2f}) best {r['alpha']:.2f} cost of alpha=1: {r['prof'].max()-r['prof'][i1]:.1f} circular {r['f']:.2f}"
+tilt='abs(T.i3-90)'
+JB=[('PRIMARY all','main','T.P>0',2000,0),('all, lopsided-light error added','main','T.P>0',500,1),('third star >20% of precession','main','share>.2',500,0),('third star <=20%','main','share<=.2',500,0),('>20%, lopsided','main','share>.2',500,1),('<=20%, lopsided','main','share<=.2',500,1),('<=20%, radius sum <.4','main','(share<=.2)&(rs<.4)',500,1),('<=20%, radius sum >=.4','main','(share<=.2)&(rs>=.4)',500,1),('old share <=20%','main','share_old<=.2',500,0),('old share >20%','main','share_old>.2',500,0),('outer orbit within 15 deg of edge-on','main',tilt+'<=15',500,0),('tilted more','main',tilt+'>15',500,0),('tilted >30 deg','main',tilt+'>30',500,0),('good fits chi<6','main','chi<6',500,0),('poor fits','main','chi>=6',500,0),('good fits, <=15 deg','main','(chi<6)&('+tilt+'<=15)',500,0),('velocities','main','typ!=""',500,0),('no velocities','main','typ==""',500,0),('K1 ignored','noK','T.P>0',500,0),('Z=0.01','z01','T.P>0',500,0),('Z=0.04','z04','T.P>0',500,0),('P<3','main','P<3',500,0),('P3<1500','main','P3<1500',500,0),('error <10 s','main','xe<10',500,0),('without the four','main','~TIC.isin([441224398,427240420,116417661,170740143])',500,0)]
+if __name__=='__main__':
+    with mp.Pool(9) as p: [print(s,flush=True) for s in p.map(go,JB,chunksize=1)]
+    T,Z,LT=get(); g=np.random.default_rng(2); N=Z.shape[1]; T['cdf']=[np.mean(abs(abs(Z[i])*g.choice([1,-1],N)+LT[i]+g.normal(0,r.ee,N))<=r.e) for i,r in enumerate(T.itertuples())]; T.to_pickle('T6_main.pkl')
+    for c in(1e-4,3e-4,3e-5): s=T.f50>c; print('f50>%g: detected %d of %d; other %d of %d'%(c,T.det[s].sum(),s.sum(),T.det[~s].sum(),(~s).sum()))
+    s=T[T.f16>5*T.ee]; print('strong',len(s),'below 2.5%%: %d, above 97.5%%: %d, below 16%%: %d'%((s.cdf<.025).sum(),(s.cdf>.975).sum(),(s.cdf<.16).sum())); print(s.sort_values('f50',ascending=False)[['TIC','typ','P','P3','e3','i3','q','share','rs','chi','d2','lt','e','ee','f05','f50','f95','cdf','det']].round(5).to_string()); print('rank corr',T[['e','f50']].corr('spearman').iloc[0,1])
+    d=T[T.det&~(T.f50>1e-4)]; print(d.sort_values('e')[['TIC','P','P3','q','share','rs','chi','e','ee','lt','f50','f95','dip2']].round(5).to_string())

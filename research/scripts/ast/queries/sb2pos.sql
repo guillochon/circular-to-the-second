@@ -1,0 +1,1 @@
+SELECT s.source_id,g.ra,g.dec,g.pmra,g.pmdec,g.parallax,g.parallax_error,g.phot_g_mean_mag,g.bp_rp,g.ruwe FROM gaiadr4.nss_two_body_orbit AS s JOIN gaiadr4.gaia_source AS g ON s.source_id=g.source_id WHERE s.solution_type IN ('SB2','AstroSpectroSB2','SB2ScanAngleK1','SB2ScanAngleK12') AND s.period BETWEEN 0.4 AND 32

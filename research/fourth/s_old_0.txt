@@ -1,0 +1,1 @@
+all | LT mass ratios old | N=136 dlnL=45.2 p=0.0050 alpha=2.83 (1.62-4.17) dlnL(alpha=1)=36.0; unequal share 0.00 circ 0.75 lnL 796.0

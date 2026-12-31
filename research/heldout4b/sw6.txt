@@ -1,0 +1,4 @@
+full 48.4, closeness only 12.6
+exchange orbit  median 6.0, 95% point 13.7, max 23.4, p=0.0010
+exchange e3     median 21.4, 95% point 31.1, max 42.8, p=0.0010
+exchange q      median 22.0, 95% point 32.0, max 41.4, p=0.0010
