@@ -17,6 +17,8 @@ Tides should make the orbits of close binary stars circular. We time the eclipse
 
 The analysis scripts are a record of what was run. They expect the light curves in a working folder and will not run unchanged from a fresh clone; the light curves are public at MAST, and the Gaia archive queries are included. The figure scripts run as they are.
 
+The checksums in `research/heldout7/` and `research/heldout8/` were taken on Windows. Some of the listed files match them only with Windows (CRLF) line endings, because Git stores the files with LF; the contents are the same.
+
 Build the paper with `cd paper && latexmk -pdf`.
 
 The code is under the MIT license. The analysis and the text were prepared with the assistance of Claude (Anthropic).
