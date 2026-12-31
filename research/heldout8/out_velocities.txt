@@ -1,0 +1,1 @@
+velocities   N=69 dlnL=8.0 p=0.0160 scale=0.63 (0.24-1.74) best=0.50 cost of 1: 0.2 circular=0.65

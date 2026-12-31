@@ -1,0 +1,1 @@
+share<=.2    N=157 dlnL=4.6 p=0.0259 scale=0.64 (0.21-1.72) best=0.50 cost of 1: 0.5 circular=0.60

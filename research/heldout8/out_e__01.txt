@@ -1,0 +1,1 @@
+e<.01        N=170 dlnL=34.7 p=0.0020 scale=1.00 (0.66-1.25) best=1.26 cost of 1: 0.2 circular=0.75

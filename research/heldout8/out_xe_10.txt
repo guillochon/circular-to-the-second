@@ -1,0 +1,1 @@
+xe<10        N=105 dlnL=18.9 p=0.0020 scale=0.58 (0.40-1.17) best=0.63 cost of 1: 1.2 circular=0.65

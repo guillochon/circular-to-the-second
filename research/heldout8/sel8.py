@@ -1,0 +1,12 @@
+"""Sample of held-out test 8: DR4 outer orbits of Gaia eclipsing binaries never used in this project, with 200 s full-frame light curves (TESS-SPOC)."""
+import pandas as pd,numpy as np
+V=pd.read_pickle('../trip/V.pkl'); V['source_id']=V.source_id.astype(str); M=pd.read_pickle('ffi.pkl'); C=pd.read_csv('../trip/cand.csv',dtype={'src':str}); C8=pd.read_csv('cand8.csv',dtype={'src':str}); S4=pd.read_csv('../trip/sample4.csv',dtype={'src':str}); S7=pd.read_csv('../t7/sample7.csv',dtype={'src':str}); ids=pd.read_csv('../ast/ids4.csv',dtype=str)
+o=V[V.solution_type.isin(['Orbital','AstroSpectroSB1','OrbitalAlternative'])&(V.period>20)&(V.significance>10)&(V.semi_major_axis>0)&V.Pin.between(1,5)&(V.period/V.Pin>10)].sort_values('significance').drop_duplicates('source_id',keep='last')
+used=set(C.src)|set(S4.src)|set(S7.src)|set(ids.dr4.dropna()); T=M.groupby('source_id').agg(TIC=('TIC','first'),nsec=('s','size')); T['secs']=M.groupby('source_id').s.apply(lambda v:' '.join(map(str,sorted(v))))
+o=o.merge(T,left_on='source_id',right_index=True,suffixes=('_',''),how='inner'); tu=set(C.TIC)|set(S4.TIC)|set(S7.TIC); o=o[~o.source_id.isin(used)&~o.TIC.isin(tu)]
+d1,d2=o.derived_primary_ecl_depth,o.derived_secondary_ecl_depth
+H=pd.DataFrame(dict(src=o.source_id,TIC=o.TIC.astype(int),P=o.Pin,w=o.derived_primary_ecl_duration.where(o.derived_primary_ecl_duration>0),dep=d1,dr=np.minimum(d1,d2)/np.maximum(d1,d2),q=np.nan,sq=np.nan,P3=o.period,dP3=o.period_error,e3=o.eccentricity,de3=o.eccentricity_error,i3=o.inclination,a0=o.semi_major_axis,sig=o.significance,om=o.arg_periastron,dom=o.arg_periastron_error,plx=o.parallax,MG=o.phot_g_mean_mag+5*np.log10(o.parallax.clip(lower=.01)/100),G=o.phot_g_mean_mag,nsec=o.nsec,secs=o.secs)).sort_values('TIC')
+H.to_csv('sample8.csv',index=False); print(len(H),'TIC dup',H.TIC.duplicated().sum()); print(H[['P','P3','sig','G','nsec','w','dr','e3']].describe().round(3).to_string())
+v=S4.merge(T,left_on='src',right_index=True,suffixes=('','_f')); v=v[v.TIC==v.TIC_f]; v.to_csv('val8.csv',index=False); print('validation stars with both',len(v))
+q=H.src.tolist(); C_='source_id,solution_type,period,period_error,semi_amplitude_primary,semi_amplitude_primary_error,semi_amplitude_secondary,semi_amplitude_secondary_error,mass_ratio,mass_ratio_error'
+open('jobs/inner8.sql','w').write(f"SELECT {C_} FROM gaiadr4.nss_two_body_orbit WHERE semi_amplitude_primary IS NOT NULL AND source_id IN ({','.join(q)})")

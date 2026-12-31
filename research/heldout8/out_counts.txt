@@ -1,0 +1,3 @@
+above 1e-4: detected 29 of 47; below: 36 of 141; Fisher p=1.0e-05
+strong predictions 15 below 2.5%: 1, above 97.5%: 4
+rank corr 0.25 median error 9.0 s median G 10.3

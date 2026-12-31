@@ -1,0 +1,1 @@
+chi<6        N=133 dlnL=22.8 p=0.0020 scale=0.66 (0.40-1.18) best=0.79 cost of 1: 0.1 circular=0.70
